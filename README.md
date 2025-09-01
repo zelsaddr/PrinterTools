@@ -73,5 +73,3 @@ A collection of Windows printer maintenance and troubleshooting utilities packag
 Internal utility script. Adapt as needed for your environment.
 
 ---
-
-**Copyright © 2024 [github.com/zelsaddr](https://github.com/zelsaddr)**
