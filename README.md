@@ -9,6 +9,7 @@ The **Ultimate Windows Printer Troubleshooting Utility** - A comprehensive colle
 |--------|---------|-------------|
 | 18 | **Status Dashboard** | Real-time health check of spooler, printers, queue, and registry |
 | 19 | **Test Print** | Send test page to any printer |
+| 20 | **Restore All Settings** | Undo all registry modifications made by this tool |
 
 ### Repair & Fix
 | Option | Feature | Description |

@@ -69,6 +69,7 @@ Echo  ==========================================================================
 Echo.
 Echo   --- QUICK ACTIONS -------------------------------------------------------
 Echo    18) Status Dashboard              19) Test Print Page
+Echo    20) Restore All Settings [UNDO]
 Echo   -------------------------------------------------------------------------
 Echo.
 Echo   --- REPAIR ^& FIX --------------------------------------------------------
@@ -92,7 +93,7 @@ Echo   -------------------------------------------------------------------------
 Echo.
 Echo   [0] Exit
 Echo.
-Set /P MENU_CHOICE="   Enter option [0-19]: "
+Set /P MENU_CHOICE="   Enter option [0-20]: "
 If "%MENU_CHOICE%"=="1" Goto FullFix
 If "%MENU_CHOICE%"=="2" Goto ClearQueue
 If "%MENU_CHOICE%"=="3" Goto RestartSpooler
@@ -112,6 +113,7 @@ If "%MENU_CHOICE%"=="16" Goto RunTroubleshooter
 If "%MENU_CHOICE%"=="17" Goto ResetSpoolPerms
 If "%MENU_CHOICE%"=="18" Goto StatusDashboard
 If "%MENU_CHOICE%"=="19" Goto TestPrint
+If "%MENU_CHOICE%"=="20" Goto RestoreAllSettings
 If "%MENU_CHOICE%"=="0" Goto End
 Echo.
 Echo   [!] Invalid selection. Press any key to try again...
@@ -800,9 +802,87 @@ Echo.
 Call :MenuWait
 Goto MainMenu
 
+:RestoreAllSettings
+Call :Log "Restore All Settings initiated"
+Echo.
+Echo  ==========================================================================
+Echo                      RESTORE ALL SETTINGS TO DEFAULTS
+Echo  ==========================================================================
+Echo.
+Echo   This will UNDO all registry modifications made by this tool:
+Echo.
+Echo   - RpcAuthnLevelPrivacyEnabled [0x0000011b fix]
+Echo   - RpcUseNamedPipeProtocol [Windows 11 RPC fix]
+Echo   - Point and Print restrictions
+Echo   - Driver isolation settings
+Echo   - Default printer mode [0x00000709 fix]
+Echo.
+Echo   [WARNING] This may cause network printer issues to return.
+Echo.
+Set /P CONFIRM_RESTORE="   Are you sure? Type YES to confirm: "
+If /I NOT "!CONFIRM_RESTORE!"=="YES" (
+    Echo.
+    Echo   [CANCELLED] No changes made.
+    Call :MenuWait
+    Goto MainMenu
+)
+Echo.
+Call :Log "User confirmed restore all settings"
+Echo   [ACTION] Restoring default settings...
+Echo.
+
+:: Stop spooler first
+Call :StopSpoolerSilently
+
+:: Remove RpcAuthnLevelPrivacyEnabled
+Echo   - Removing RpcAuthnLevelPrivacyEnabled...
+Reg Delete "HKLM\SYSTEM\CurrentControlSet\Control\Print" /v RpcAuthnLevelPrivacyEnabled /f >nul 2>&1
+If !ERRORLEVEL! EQU 0 (Echo     [OK] Removed) Else (Echo     [--] Not set or already removed)
+
+:: Remove Windows 11 RPC fixes
+Echo   - Removing RpcUseNamedPipeProtocol...
+Reg Delete "HKLM\SOFTWARE\Policies\Microsoft\Windows NT\Printers\RPC" /v RpcUseNamedPipeProtocol /f >nul 2>&1
+If !ERRORLEVEL! EQU 0 (Echo     [OK] Removed) Else (Echo     [--] Not set or already removed)
+
+Echo   - Removing ForceCSREMFDespooling...
+Reg Delete "HKLM\SOFTWARE\Policies\Microsoft\Windows NT\Printers" /v ForceCSREMFDespooling /f >nul 2>&1
+If !ERRORLEVEL! EQU 0 (Echo     [OK] Removed) Else (Echo     [--] Not set or already removed)
+
+:: Remove Point and Print hardening
+Echo   - Removing Point and Print restrictions...
+Reg Delete "HKLM\SOFTWARE\Policies\Microsoft\Windows NT\Printers\PointAndPrint" /v RestrictDriverInstallationToAdministrators /f >nul 2>&1
+Reg Delete "HKLM\SOFTWARE\Policies\Microsoft\Windows NT\Printers\PointAndPrint" /v UpdatePromptSettings /f >nul 2>&1
+Reg Delete "HKLM\SOFTWARE\Policies\Microsoft\Windows NT\Printers\PointAndPrint" /v NoWarningNoElevationOnInstall /f >nul 2>&1
+Echo     [OK] Point and Print settings cleared
+
+:: Remove Driver isolation settings
+Echo   - Removing Driver isolation timeout...
+Reg Delete "HKLM\SYSTEM\CurrentControlSet\Control\Print" /v SplWOW64TimeOutSeconds /f >nul 2>&1
+If !ERRORLEVEL! EQU 0 (Echo     [OK] Removed) Else (Echo     [--] Not set or already removed)
+
+:: Remove 0x00000709 fix
+Echo   - Removing LegacyDefaultPrinterMode...
+Reg Delete "HKCU\Software\Microsoft\Windows NT\CurrentVersion\Windows" /v LegacyDefaultPrinterMode /f >nul 2>&1
+If !ERRORLEVEL! EQU 0 (Echo     [OK] Removed) Else (Echo     [--] Not set or already removed)
+
+:: Restart spooler
+Echo.
+Echo   [ACTION] Restarting Print Spooler...
+Call :StartSpoolerSilently
+Echo   [OK] Spooler restarted
+
+Echo.
+Echo  ==========================================================================
+Echo   [SUCCESS] All settings restored to Windows defaults.
+Echo   [INFO] You may need to restart your computer for full effect.
+Echo  ==========================================================================
+Call :Log "All settings restored to defaults"
+Call :MenuWait
+Goto MainMenu
+
 :End
 Call :Log "Session ended"
-Echo(
+Echo.
 Echo   Thank you for using Windows Printer Tools v%VERSION%
 Echo   Log saved to: %LOG_FILE%
 Echo.
