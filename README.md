@@ -1,74 +1,92 @@
-# Windows Printer Tools (Spooler64)
+# Windows Printer Tools (Spooler64) v2.0
 
-A collection of Windows printer maintenance and troubleshooting utilities packaged as batch scripts. Focused on fixing spooler issues, sharing, drivers, ports, mapping, and common errors like 0x00000709.
+The **Ultimate Windows Printer Troubleshooting Utility** - A comprehensive collection of printer maintenance, repair, and diagnostic tools for Windows 10 and 11.
 
-## Features
+## ✨ Features
 
-- Full Spooler Repair (stop service, fix permissions, backup DLL/EXE, RPC reg fix, sharing config, restart)
-- Clear Print Queue and Restart Spooler
-- Apply RPC Authentication registry fix (`RpcAuthnLevelPrivacyEnabled=0`)
-- Replace System32 spooler binaries from `Spooler64` folder
-- List printers and set default printer
-- Backup/Restore printers via PrintBRM
-- Driver management (list/remove)
-- Create TCP/IP port and add printer
-- Map/Unmap network printers (\\server\printer)
-- Diagnostics bundle (printers/drivers/ports + event logs zipped to Desktop)
-- Fix 0x00000709 default printer error
+### Quick Actions
+| Option | Feature | Description |
+|--------|---------|-------------|
+| 18 | **Status Dashboard** | Real-time health check of spooler, printers, queue, and registry |
+| 19 | **Test Print** | Send test page to any printer |
 
-## Requirements
+### Repair & Fix
+| Option | Feature | Description |
+|--------|---------|-------------|
+| 1 | Full Spooler Repair | Comprehensive fix with retry logic and dependency handling |
+| 2 | Clear Print Queue | Remove stuck print jobs |
+| 3 | Restart Spooler | Quick service restart |
+| 4 | RPC Registry Fix | Apply RpcAuthnLevelPrivacyEnabled=0 |
+| 5 | Replace Binaries | Auto-selects Windows 10/11 binaries |
+| 12 | Fix 0x00000709 | Default printer error fix |
+| 13 | Fix 0x0000011b | Network printer error (PrintNightmare workaround) |
 
-- Windows 10/11 (Administrator privileges required)
-- PowerShell available in PATH (default on modern Windows)
-- Optional: PrintBRM (`C:\Windows\System32\spool\tools\PrintBrm.exe`) for backup/restore
+### Management
+| Option | Feature | Description |
+|--------|---------|-------------|
+| 6 | List/Set Default | View printers and change default |
+| 7 | Backup/Restore | Export/Import via PrintBRM with detailed logging |
+| 8 | Driver Management | List or remove printer drivers |
+| 9 | Add TCP/IP Printer | Create port and add network printer |
+| 10 | Map/Unmap Network | Connect to \\\\server\\printer shares |
 
-## Project Layout
+### Security & Diagnostics
+| Option | Feature | Description |
+|--------|---------|-------------|
+| 11 | Diagnostics Bundle | Collect logs, registry, updates into ZIP |
+| 14 | Point-and-Print Hardening | Prevent malicious driver installation |
+| 15 | Driver Isolation | Sandbox print drivers for stability |
+| 16 | Windows Troubleshooter | Launch built-in troubleshooter |
+| 17 | Reset Folder Perms | Fix corrupted spool folder ACLs |
 
-- `PrinterTools.bat` – Launcher that opens the main tool in a new window
-- `Spooler64/PrinterTools.bat` – Main menu-driven tool and all features
-- `Spooler64/` – Optional replacement binaries (`win32spl.dll`, `localspl.dll`, `spoolsv.exe`)
+## 🔧 Requirements
 
-## Quick Start
+- Windows 10 or Windows 11
+- **Administrator privileges** (right-click → Run as administrator)
+- PowerShell (included in Windows)
 
-1. Right-click `PrinterTools.bat` → Run as administrator
-2. In the menu, choose the needed action (numbers shown on screen)
-3. Follow prompts; most actions display progress and results
+## 📁 Project Structure
 
-## Common Tasks
+```
+PrinterTools/
+├── PrinterTools.bat           # Launcher
+├── README.md                  # This file
+└── Spooler64/
+    ├── PrinterTools.bat       # Main tool (19 options)
+    ├── Windows 10/            # Win10 replacement binaries
+    │   ├── win32spl.dll
+    │   ├── localspl.dll
+    │   └── spoolsv.exe
+    └── Windows 11/            # Win11 replacement binaries
+        ├── win32spl.dll
+        ├── localspl.dll
+        └── spoolsv.exe
+```
 
-- Fix printer sharing/connection issues: choose `1) Full Spooler Repair`
-- Clear stuck jobs: choose `2) Clear Print Queue` or `3) Restart Spooler`
-- Apply only RPC fix: choose `4) Apply RPC Auth Reg Fix only`
-- Replace spooler binaries: put files into `Spooler64\` then choose `5`
-- Set default printer: choose `6` (also included inside option `12`)
-- Backup/Restore printers: choose `7` (creates/restores `.printerExport`)
-- Driver list/remove: choose `8`
-- Add TCP/IP printer: choose `9`
-- Map or unmap network printers: choose `10`
-- Collect diagnostics zip on Desktop: choose `11`
-- Fix error 0x00000709: choose `12` (repairs HKCU default printer settings)
+## 🚀 Quick Start
 
-## Notes & Tips
+1. Right-click `PrinterTools.bat` → **Run as administrator**
+2. Select option **18** (Status Dashboard) to see system health
+3. Choose the appropriate fix from the menu
 
-- Always run as Administrator for best results.
-- Some operations may be blocked by antivirus or EDR; temporarily allow if needed.
-- After full repairs or 0x00000709 fix, a sign-out/in or reboot can help.
-- For `PrintBRM` backup/restore, logs are written to the Desktop.
+## 💡 Common Scenarios
 
-## Troubleshooting
+| Problem | Solution |
+|---------|----------|
+| Can't print anything | Option 1 (Full Repair) |
+| Print jobs stuck | Option 2 (Clear Queue) |
+| Network printer won't connect | Option 13 (Fix 0x0000011b) |
+| Can't set default printer | Option 12 (Fix 0x00000709) |
+| Need to verify fix worked | Option 19 (Test Print) |
 
-- Window closes unexpectedly: the launcher now opens a persistent window. Run `PrinterTools.bat` as admin.
-- ". was unexpected at this time.": the script avoids this, but if seen, share the last two printed lines to pinpoint the failing block.
-- 0x00000709 persists: ensure you set a valid default printer name, then sign out/in.
-- Network printers won't map: verify `\\server\printer` path, credentials, and that File/Printer Sharing and Network Discovery are enabled.
+## 🔒 Safety
 
-## Safety
+- ✅ All actions logged to `Desktop\PrinterTools_Log_*.txt`
+- ✅ Backups created as `.old` before modifications
+- ✅ Security warnings before risky operations
+- ✅ Retry logic prevents partial failures
 
-- The tool backs up critical spooler files as `.old` before changes.
-- Registry changes target printer-related keys and are minimal/reversible.
-- Diagnostics include event logs and printer configuration; review before sharing.
-
-## License
+## 📝 License
 
 Internal utility script. Adapt as needed for your environment.
 
